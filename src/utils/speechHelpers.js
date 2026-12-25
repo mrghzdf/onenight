@@ -1,16 +1,16 @@
 import * as Speech from "expo-speech"
+import { Audio } from "expo-av"
+import { OFFLINE_NARRATION } from "./offlineNarration"
+import { createNarratorController } from "./narratorController"
 
-export function speakNarratorTest(activeNarratorVoice, allowPtBrFallback) {
-  const canNarrate = activeNarratorVoice || allowPtBrFallback
-  if (!canNarrate) {
-    return
-  }
+export const narrator = createNarratorController({ speech: Speech, audio: Audio, sources: OFFLINE_NARRATION })
 
-  Speech.stop()
-  Speech.speak("Teste de narração em português do Brasil.", {
-    language: "pt-BR",
-    voice: activeNarratorVoice || undefined,
-    pitch: 1,
-    rate: 0.95,
+export function speakNarratorTest(activeNarratorVoice, useOffline) {
+  void narrator.play({
+    id: "test",
+    text: "Teste de narração em português do Brasil.",
+    voice: activeNarratorVoice,
+    offline: useOffline || !activeNarratorVoice,
+    onError: (error) => console.warn("Falha ao testar voz:", error),
   })
 }
