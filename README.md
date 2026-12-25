@@ -2,11 +2,23 @@
 
 App mobile (React Native + Expo) para conduzir partidas de **One Night Ultimate Werewolf** com narração em português do Brasil, seleção de papéis e trilha de fundo.
 
-## Baixar para Android
+## 📲 Baixar e jogar no Android
 
-[📲 Baixar a versão mais recente](https://github.com/mrghzdf/onenight/releases/latest/download/one-night-ptbr-release.apk)
+[![BAIXAR APLICATIVO PARA ANDROID](https://img.shields.io/badge/BAIXAR%20APLICATIVO-ANDROID-2E7D32?style=for-the-badge&logo=android&logoColor=white)](https://github.com/mrghzdf/onenight/releases/latest/download/one-night-ptbr-release.apk)
 
-O APK já está compilado. Para utilizá-lo, basta abrir o arquivo baixado e instalar no Android. Não é necessário baixar o código-fonte nem realizar um build. Permita a instalação pela origem utilizada apenas se confiar no arquivo e desative essa permissão após instalar.
+**Gratuito • Em português • Funciona offline**
+
+### Como instalar
+
+1. Toque no botão verde acima para baixar a versão mais recente.
+2. Abra o arquivo APK baixado no seu celular e confirme a instalação. Se necessário, permita a instalação pela origem do download; depois desative essa permissão.
+3. Abra o One Night, escolha os personagens e comece a jogar!
+
+Se já tiver o aplicativo, instale a atualização por cima da versão anterior. Não é necessário desinstalar.
+
+[Baixar APK diretamente](https://github.com/mrghzdf/onenight/releases/latest/download/one-night-ptbr-release.apk) · [Ver versões disponíveis](https://github.com/mrghzdf/onenight/releases)
+
+> O botão sempre baixa a versão mais recente. Não precisa baixar o código-fonte nem o APK antigo da raiz do repositório.
 
 ## Narração (Android)
 
