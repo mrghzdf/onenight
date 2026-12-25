@@ -11,7 +11,7 @@ export function useVoiceManager(selectedNarratorVoiceId, setSelectedNarratorVoic
   const [narratorVoice, setNarratorVoice] = useState(null)
   const [availableNarratorVoices, setAvailableNarratorVoices] = useState([])
   const [voiceResolved, setVoiceResolved] = useState(false)
-  const [allowPtBrFallback, setAllowPtBrFallback] = useState(false)
+  const [allowPtBrFallback, setAllowPtBrFallback] = useState(true)
 
   const activeNarratorVoice = useMemo(
     () =>
@@ -22,7 +22,7 @@ export function useVoiceManager(selectedNarratorVoiceId, setSelectedNarratorVoic
   )
 
   const testNarratorVoice = () =>
-    speakNarratorTest(activeNarratorVoice, allowPtBrFallback)
+    speakNarratorTest(activeNarratorVoice, selectedNarratorVoiceId === "auto" || allowPtBrFallback)
 
   useEffect(() => {
     let mounted = true
@@ -31,7 +31,6 @@ export function useVoiceManager(selectedNarratorVoiceId, setSelectedNarratorVoic
       try {
         const voices = await Speech.getAvailableVoicesAsync()
         const localeTag = getDeviceLocaleTag()
-        const deviceIsPtBr = /^pt[-_]?br/i.test(localeTag)
         const ptBrVoices = listBrazilianVoices(voices, localeTag)
         const ptBrVoice = pickBrazilianVoice(voices, localeTag)
 
@@ -44,7 +43,7 @@ export function useVoiceManager(selectedNarratorVoiceId, setSelectedNarratorVoic
               ? prev
               : "auto"
           })
-          setAllowPtBrFallback(!ptBrVoice && deviceIsPtBr)
+          setAllowPtBrFallback(!ptBrVoice)
           setVoiceResolved(true)
         }
       } catch {
@@ -52,7 +51,7 @@ export function useVoiceManager(selectedNarratorVoiceId, setSelectedNarratorVoic
           setAvailableNarratorVoices([])
           setNarratorVoice(null)
           setSelectedNarratorVoiceId("auto")
-          setAllowPtBrFallback(/^pt[-_]?br/i.test(getDeviceLocaleTag()))
+          setAllowPtBrFallback(true)
           setVoiceResolved(true)
         }
       }
