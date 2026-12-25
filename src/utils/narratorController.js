@@ -1,5 +1,5 @@
 // One narration session at a time. Ignore stale callbacks from previous steps.
-export function createNarratorController({ speech, audio, sources, startTimeout = 2500, finishTimeout = 30000 }) {
+export function createNarratorController({ speech, audio, sources, createSound = (source) => audio.Sound.createAsync(source, { shouldPlay: false }), startTimeout = 2500, finishTimeout = 30000 }) {
   let active = null
   let cleanup = Promise.resolve()
   const unload = async (sound) => {
@@ -47,11 +47,12 @@ export function createNarratorController({ speech, audio, sources, startTimeout 
       clearTimer(session)
       if (wasTts) await stopSpeech()
       if (!isCurrent(session, "offline")) return
-      const source = sources[id] || (id.startsWith("discussion-") ? sources.discussion : undefined)
+      const clipId = sources[id] != null ? id : id.startsWith("discussion-") ? "discussion" : id
+      const source = sources[clipId]
       if (!source) { finish(session, new Error("Áudio offline ausente: " + id)); return }
       try {
         session.timer = setTimeout(() => finish(session, new Error("Tempo limite de áudio offline")), finishTimeout)
-        const { sound } = await audio.Sound.createAsync(source, { shouldPlay: false })
+        const { sound } = await createSound(source, clipId)
         if (!isCurrent(session, "offline")) { await unload(sound); return }
         session.sound = sound
         sound.setOnPlaybackStatusUpdate((status) => {
