@@ -2,7 +2,7 @@
   "expo": {
     "name": "One Night PT-BR",
     "slug": "one-night-ptbr",
-    "version": "0.1.0",
+    "version": "2.1.5",
     "orientation": "portrait",
     "newArchEnabled": true,
     "userInterfaceStyle": "dark",

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
-import * as Speech from "expo-speech"
+import { narrator } from "./src/utils/speechHelpers"
 import { useFonts } from "expo-font"
 import { AUDIO_TRACKS } from "./src/audioTracks"
 import { HomeScreen } from "./src/components/HomeScreen"
@@ -92,6 +92,10 @@ export default function App() {
     testNarratorVoice,
   } = useVoiceManager(selectedNarratorVoiceId, setSelectedNarratorVoiceId)
 
+  const useEmbeddedNarrator = selectedNarratorVoiceId === "auto" || !activeNarratorVoice
+  const narrationVoice = useEmbeddedNarrator ? undefined : activeNarratorVoice
+  const narrationReady = useEmbeddedNarrator || voiceResolved
+
   const {
     ambienceRef,
     ambiencePreviewRef,
@@ -115,7 +119,7 @@ export default function App() {
 
   useEffect(() => {
     if (screen !== "play") {
-      Speech.stop()
+      void narrator.stop()
       return
     }
 
@@ -131,30 +135,37 @@ export default function App() {
 
     setRemaining(currentStep.duration)
 
-    if (!voiceResolved) {
+    if (!narrationReady) {
       return
     }
 
-    const canNarrate = activeNarratorVoice || allowPtBrFallback
-    if (settings.narrationEnabled && currentStep.speak && canNarrate) {
-      Speech.stop()
+    if (settings.narrationEnabled && currentStep.speak) {
       if (ambienceRef.current) {
-        ambienceRef.current.setVolumeAsync(
+        void ambienceRef.current.setVolumeAsync(
           Math.max(0.04, settings.ambienceVolume * settings.narrationDucking),
-        )
+        ).catch(() => {})
       }
-      Speech.speak(currentStep.text, {
-        language: "pt-BR",
-        voice: activeNarratorVoice || undefined,
-        pitch: 1,
-        rate: 0.95,
-        onDone: () =>
-          ambienceRef.current?.setVolumeAsync(settings.ambienceVolume),
-        onStopped: () =>
-          ambienceRef.current?.setVolumeAsync(settings.ambienceVolume),
-        onError: () =>
-          ambienceRef.current?.setVolumeAsync(settings.ambienceVolume),
+      const restoreVolume = () => {
+        void ambienceRef.current?.setVolumeAsync(settings.ambienceVolume).catch(() => {})
+      }
+      const narrationId = currentStep.id === "discussion"
+        ? "discussion-" + settings.gameMinutes
+        : currentStep.id
+      void narrator.play({
+        id: narrationId,
+        text: currentStep.text,
+        voice: narrationVoice,
+        offline: useEmbeddedNarrator,
+        onDone: restoreVolume,
+        onError: (error) => {
+          console.warn("Falha ao narrar etapa:", error)
+          restoreVolume()
+        },
       })
+      return () => {
+        void narrator.stop()
+        restoreVolume()
+      }
     }
   }, [
     stepIndex,
@@ -163,9 +174,10 @@ export default function App() {
     settings.narrationEnabled,
     settings.ambienceVolume,
     settings.narrationDucking,
-    activeNarratorVoice,
-    voiceResolved,
-    allowPtBrFallback,
+    narrationVoice,
+    narrationReady,
+    useEmbeddedNarrator,
+    settings.gameMinutes,
     ambienceRef,
   ])
 
@@ -258,7 +270,7 @@ export default function App() {
         currentStep={currentStep}
         voiceResolved={voiceResolved}
         activeNarratorVoice={activeNarratorVoice || narratorVoice}
-        allowPtBrFallback={allowPtBrFallback}
+        allowPtBrFallback={allowPtBrFallback || useEmbeddedNarrator}
         remaining={remaining}
         formatTime={formatTime}
         stepIndex={stepIndex}
@@ -267,7 +279,7 @@ export default function App() {
         setPaused={setPaused}
         setStepIndex={setStepIndex}
         onStop={() => {
-          Speech.stop()
+          void narrator.stop()
           setScreen("home")
         }}
       />
