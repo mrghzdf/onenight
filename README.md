@@ -1,5 +1,7 @@
 # One Night PT-BR
 
+> **Versão 2.1.4 em validação:** agora a opção **Automático** incorpora 42 falas do narrador Samsung masculino em Português (Brasil), sem depender da configuração do Android e sem internet. As vozes nativas continuam disponíveis para seleção manual. O link abaixo ainda corresponde ao APK público anterior; as instruções de TTS abaixo se aplicam a essa versão anterior ou a vozes nativas personalizadas.
+
 App mobile (React Native + Expo) para conduzir partidas de **One Night Ultimate Werewolf** com narração em português do Brasil, seleção de papéis e trilha de fundo.
 
 ## Baixar para Android
